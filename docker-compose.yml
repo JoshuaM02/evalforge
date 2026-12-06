@@ -1,0 +1,22 @@
+# The container itself is the isolation layer for the `subprocess` sandbox.
+# Block outbound traffic for this service at your network layer (firewall / NetworkPolicy).
+services:
+  evalforge:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      EVALFORGE_SANDBOX: subprocess
+      EVALFORGE_DB: /data/evalforge.db
+      EVALFORGE_WORKERS: "4"
+      EVALFORGE_API_KEY: ${EVALFORGE_API_KEY:-change-me}
+    volumes: ["evalforge-data:/data"]
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 512
+    mem_limit: 2g
+    cpus: 2
+    restart: unless-stopped
+volumes:
+  evalforge-data:
